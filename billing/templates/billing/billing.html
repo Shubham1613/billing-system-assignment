@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load billing_tags %}
+{% block content %}
+<h1>Generate Bill</h1>
+
+<form method="post" id="billing-form">
+    {% csrf_token %}
+
+    <div class="section">
+        <label>Customer email</label><br>
+        <input type="email" name="customer_email" required value="{{ request.POST.customer_email|default:'' }}">
+    </div>
+
+    <div class="section">
+        <h2>Products</h2>
+        {{ formset.management_form }}
+        <table id="product-table">
+            <thead>
+                <tr><th>Product ID</th><th>Quantity</th><th>Action</th></tr>
+            </thead>
+            <tbody id="product-rows">
+                {% for form in formset %}
+                <tr class="product-row">
+                    <td>{{ form.product_id }}</td>
+                    <td>{{ form.quantity }}</td>
+                    <td><button type="button" class="remove-row">Remove</button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="button" id="add-product">Add New</button>
+    </div>
+
+    <div class="section">
+        <h2>Available Shop Denominations</h2>
+        <p>Enter the current count available for each denomination. This inventory is used to calculate exact change.</p>
+        <table>
+            <thead><tr><th>Denomination</th><th>Available count</th></tr></thead>
+            <tbody>
+            {% for denomination in denominations %}
+                <tr>
+                    <td>{{ denomination.value }}</td>
+                    <td>
+                        <input
+                            type="number"
+                            min="0"
+                            name="denomination_{{ denomination.value }}"
+                            value="{{ request.POST|get_item:'denomination_'|add:denomination.value|default:denomination.available_count }}"
+                            required>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <label>Customer paid amount</label><br>
+        <input type="number" name="paid_amount" min="0" step="0.01" required
+               value="{{ request.POST.paid_amount|default:'' }}">
+    </div>
+
+    <button type="submit">Generate Bill</button>
+</form>
+
+<script>
+(function () {
+    const totalForms = document.querySelector('#id_products-TOTAL_FORMS');
+    const rows = document.querySelector('#product-rows');
+    const add = document.querySelector('#add-product');
+
+    function bindRemove(row) {
+        row.querySelector('.remove-row').addEventListener('click', function () {
+            const all = rows.querySelectorAll('.product-row');
+            if (all.length > 1) {
+                row.remove();
+            }
+        });
+    }
+
+    rows.querySelectorAll('.product-row').forEach(bindRemove);
+
+    add.addEventListener('click', function () {
+        const index = Number(totalForms.value);
+        const row = document.createElement('tr');
+        row.className = 'product-row';
+        row.innerHTML = `
+            <td><input type="text" name="products-${index}-product_id" maxlength="50" required></td>
+            <td><input type="number" name="products-${index}-quantity" min="1" required></td>
+            <td><button type="button" class="remove-row">Remove</button></td>
+        `;
+        rows.appendChild(row);
+        totalForms.value = index + 1;
+        bindRemove(row);
+    });
+})();
+</script>
+{% endblock %}

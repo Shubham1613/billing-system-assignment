@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Previous Purchases</h1>
+
+<form method="get">
+    <label>Customer email</label>
+    <input type="email" name="email" value="{{ email }}">
+    <button type="submit">Search</button>
+</form>
+
+<table>
+    <thead>
+        <tr><th>Bill #</th><th>Email</th><th>Total</th><th>Paid</th><th>Change</th><th>Date</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for purchase in purchases %}
+        <tr>
+            <td>{{ purchase.id }}</td>
+            <td>{{ purchase.customer_email }}</td>
+            <td>{{ purchase.total }}</td>
+            <td>{{ purchase.paid_amount }}</td>
+            <td>{{ purchase.change_amount }}</td>
+            <td>{{ purchase.created_at }}</td>
+            <td><a href="{% url 'billing:purchase_detail' purchase.pk %}">View</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7">No purchases found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

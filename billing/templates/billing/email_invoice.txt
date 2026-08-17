@@ -1,0 +1,26 @@
+Invoice #{{ purchase.id }}
+
+Customer: {{ purchase.customer_email }}
+Date: {{ purchase.created_at }}
+
+Items:
+{% for item in purchase.items.all %}
+{{ item.product_id_snapshot }} - {{ item.product_name_snapshot }}
+Quantity: {{ item.quantity }}
+Unit Price: {{ item.unit_price }}
+Tax: {{ item.line_tax }}
+Line Total: {{ item.line_total }}
+
+{% endfor %}
+Subtotal: {{ purchase.subtotal }}
+Tax: {{ purchase.tax }}
+Total: {{ purchase.total }}
+Paid: {{ purchase.paid_amount }}
+Change: {{ purchase.change_amount }}
+
+Change denominations:
+{% for item in purchase.change_denominations.all %}
+{{ item.denomination }} x {{ item.count }}
+{% empty %}
+No change required.
+{% endfor %}
