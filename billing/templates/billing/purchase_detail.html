@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Invoice #{{ purchase.id }}</h1>
+<p><strong>Customer:</strong> {{ purchase.customer_email }}</p>
+<p><strong>Date:</strong> {{ purchase.created_at }}</p>
+
+<h2>Items</h2>
+<table>
+    <thead>
+        <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Tax %</th><th>Subtotal</th><th>Tax</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+    {% for item in purchase.items.all %}
+        <tr>
+            <td>{{ item.product_id_snapshot }} - {{ item.product_name_snapshot }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.tax_percentage }}</td>
+            <td>{{ item.line_subtotal }}</td>
+            <td>{{ item.line_tax }}</td>
+            <td>{{ item.line_total }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<table>
+    <tr><th class="right">Subtotal</th><td>{{ purchase.subtotal }}</td></tr>
+    <tr><th class="right">Tax</th><td>{{ purchase.tax }}</td></tr>
+    <tr><th class="right">Total</th><td>{{ purchase.total }}</td></tr>
+    <tr><th class="right">Paid</th><td>{{ purchase.paid_amount }}</td></tr>
+    <tr><th class="right">Change</th><td>{{ purchase.change_amount }}</td></tr>
+</table>
+
+<h2>Change Denominations</h2>
+{% if purchase.change_denominations.all %}
+<table>
+    <thead><tr><th>Denomination</th><th>Count</th></tr></thead>
+    <tbody>
+    {% for item in purchase.change_denominations.all %}
+        <tr><td>{{ item.denomination }}</td><td>{{ item.count }}</td></tr>
+    {% empty %}
+        <tr><td colspan="2">No change required.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

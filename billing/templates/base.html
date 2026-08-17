@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Billing System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1100px; margin: 30px auto; padding: 0 16px; }
+        nav { margin-bottom: 24px; } nav a { margin-right: 16px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        input { padding: 7px; margin: 3px 0; }
+        button { padding: 8px 14px; cursor: pointer; }
+        .error { background: #fee; padding: 10px; margin: 10px 0; }
+        .success { background: #efe; padding: 10px; margin: 10px 0; }
+        .section { margin: 24px 0; }
+        .right { text-align: right; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="{% url 'billing:billing' %}">New Bill</a>
+    <a href="{% url 'billing:purchase_list' %}">Previous Purchases</a>
+    <a href="/admin/">Admin</a>
+</nav>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% block content %}{% endblock %}
+</body>
+</html>
